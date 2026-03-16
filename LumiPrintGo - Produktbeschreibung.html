@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LumiPrint Go – Mobiler Mini-Fotodrucker | Kabellos & Farbig drucken</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FAFAF7;
+  --surface: #FFFFFF;
+  --text: #1A1A1A;
+  --text-muted: #6B6B6B;
+  --accent: #E8503A;
+  --accent-light: #FFF0ED;
+  --accent-dark: #C93D28;
+  --blue: #2C5CE6;
+  --blue-light: #EEF2FF;
+  --green: #1A8754;
+  --green-light: #E8F5EE;
+  --border: #E8E6E1;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.08);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page-wrapper {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+}
+
+/* Breadcrumb */
+.breadcrumb {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 32px;
+  letter-spacing: 0.02em;
+}
+.breadcrumb a { color: var(--text-muted); text-decoration: none; }
+.breadcrumb a:hover { color: var(--accent); }
+.breadcrumb span { margin: 0 8px; opacity: 0.4; }
+
+/* Hero Section */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  margin-bottom: 80px;
+}
+
+/* Gallery */
+.gallery {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+}
+
+.gallery-main {
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  cursor: zoom-in;
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.gallery-main img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 24px;
+  transition: transform 0.4s ease;
+}
+
+.gallery-main:hover img {
+  transform: scale(1.05);
+}
+
+.gallery-thumbs {
+  display: flex;
+  gap: 12px;
+}
+
+.gallery-thumb {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 2px solid transparent;
+  cursor: pointer;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.25s ease;
+}
+
+.gallery-thumb.active,
+.gallery-thumb:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6px;
+}
+
+/* Product Info */
+.product-info {
+  padding-top: 8px;
+}
+
+.badge-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 14px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.badge--hot {
+  background: var(--accent-light);
+  color: var(--accent);
+}
+
+.badge--award {
+  background: #FFF8E1;
+  color: #B8860B;
+}
+
+.badge--eco {
+  background: var(--green-light);
+  color: var(--green);
+}
+
+.product-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+
+.product-subtitle {
+  font-size: 17px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+/* Rating */
+.rating-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+}
+
+.stars {
+  display: flex;
+  gap: 2px;
+}
+
+.star {
+  width: 18px;
+  height: 18px;
+  color: #F5A623;
+}
+
+.rating-text {
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.rating-text strong {
+  color: var(--text);
+}
+
+/* Price */
+.price-block {
+  background: linear-gradient(135deg, #FFF5F3 0%, #FFF9F0 100%);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 28px;
+  border: 1px solid rgba(232, 80, 58, 0.1);
+}
+
+.price-current {
+  font-size: 42px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+}
+
+.price-original {
+  font-size: 18px;
+  color: var(--text-muted);
+  text-decoration: line-through;
+  margin-left: 14px;
+}
+
+.price-save {
+  display: inline-block;
+  background: var(--accent);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 6px;
+  margin-left: 12px;
+  vertical-align: middle;
+}
+
+.price-info {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.price-shipping {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--green);
+  font-weight: 500;
+}
+
+/* Bullet Points */
+.features-list {
+  list-style: none;
+  margin-bottom: 28px;
+}
+
+.features-list li {
+  position: relative;
+  padding: 10px 0 10px 32px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+
+.features-list li:last-child {
+  border-bottom: none;
+}
+
+.features-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  width: 18px;
+  height: 18px;
+  background: var(--green-light);
+  border-radius: 50%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A8754' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E");
+  background-size: 11px;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+/* CTA */
+.cta-section {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 16px 32px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  flex: 1;
+  box-shadow: 0 4px 16px rgba(232, 80, 58, 0.3);
+}
+
+.btn-primary:hover {
+  background: var(--accent-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(232, 80, 58, 0.4);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--border);
+  padding: 16px 24px;
+}
+
+.btn-secondary:hover {
+  border-color: var(--text);
+}
+
+.trust-row {
+  display: flex;
+  gap: 20px;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.trust-row span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Section titles */
+.section {
+  margin-bottom: 72px;
+}
+
+.section-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.section-subtitle {
+  font-size: 16px;
+  color: var(--text-muted);
+  max-width: 640px;
+  margin-bottom: 40px;
+}
+
+/* Features Grid */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.feature-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 32px 28px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  transition: all 0.3s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.feature-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  font-size: 24px;
+}
+
+.feature-icon--red { background: var(--accent-light); }
+.feature-icon--blue { background: var(--blue-light); }
+.feature-icon--green { background: var(--green-light); }
+.feature-icon--yellow { background: #FFF8E1; }
+.feature-icon--purple { background: #F3E8FF; }
+.feature-icon--gray { background: #F0F0EE; }
+
+.feature-card h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.feature-card p {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+/* Specs Table */
+.specs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.spec-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+}
+
+.spec-row:nth-child(odd) {
+  background: rgba(0,0,0,0.015);
+}
+
+.spec-label {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.spec-value {
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Image Showcase */
+.showcase-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.showcase-card {
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+
+.showcase-card img {
+  width: 100%;
+  height: 320px;
+  object-fit: contain;
+  background: #f8f8f5;
+  padding: 16px;
+}
+
+.showcase-card .caption {
+  padding: 20px 24px;
+}
+
+.showcase-card .caption h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.showcase-card .caption p {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* Description */
+.description-block {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 48px;
+  border: 1px solid var(--border);
+}
+
+.description-block h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  margin-top: 28px;
+}
+
+.description-block h3:first-child {
+  margin-top: 0;
+}
+
+.description-block p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+/* Footer CTA */
+.footer-cta {
+  background: linear-gradient(135deg, #1A1A1A 0%, #2D2D2D 100%);
+  border-radius: var(--radius);
+  padding: 56px;
+  text-align: center;
+  color: white;
+}
+
+.footer-cta h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.footer-cta p {
+  font-size: 16px;
+  opacity: 0.7;
+  margin-bottom: 28px;
+}
+
+.btn-white {
+  background: white;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 16px 40px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.btn-white:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(255,255,255,0.2);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .gallery { position: static; }
+  .features-grid { grid-template-columns: 1fr; }
+  .specs-grid { grid-template-columns: 1fr; }
+  .showcase-grid { grid-template-columns: 1fr; }
+  .description-block { padding: 28px; }
+  .footer-cta { padding: 36px 24px; }
+  .product-title { font-size: 26px; }
+  .price-current { font-size: 34px; }
+}
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero { animation: fadeUp 0.6s ease both; }
+.section { animation: fadeUp 0.6s ease both; }
+</style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+  <!-- Breadcrumb -->
+  <nav class="breadcrumb">
+    <a href="#">Startseite</a>
+    <span>›</span>
+    <a href="#">Elektronik</a>
+    <span>›</span>
+    <a href="#">Drucker & Scanner</a>
+    <span>›</span>
+    LumiPrint Go Mini-Fotodrucker
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <!-- Gallery -->
+    <div class="gallery">
+      <div class="gallery-main" id="mainImage">
+        <img id="mainImg" src="lumiprint_hero.png" alt="LumiPrint Go Mini-Fotodrucker">
+      </div>
+      <div class="gallery-thumbs">
+        <div class="gallery-thumb active" onclick="switchImage(this, 0)">
+          <img src="lumiprint_hero.png" alt="Produktbild">
+        </div>
+        <div class="gallery-thumb" onclick="switchImage(this, 1)">
+          <img src="lumiprint_lifestyle.png" alt="Lifestyle">
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Info -->
+    <div class="product-info">
+      <div class="badge-row">
+        <span class="badge badge--hot">🔥 Bestseller</span>
+        <span class="badge badge--award">🏆 Red Dot Design Award 2022</span>
+        <span class="badge badge--eco">🌿 Tintenlos</span>
+      </div>
+
+      <h1 class="product-title">LumiPrint Go – Mobiler Mini-Fotodrucker mit ZINK-Technologie</h1>
+      <p class="product-subtitle">Drucke farbige 2×3 Zoll Fotos kabellos von deinem Smartphone – ohne Tinte, ohne Warten. Kompakt genug für jede Tasche.</p>
+
+      <!-- Rating -->
+      <div class="rating-row">
+        <div class="stars">
+          <svg class="star" viewBox="0 0 24 24" fill="#F5A623"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="star" viewBox="0 0 24 24" fill="#F5A623"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="star" viewBox="0 0 24 24" fill="#F5A623"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="star" viewBox="0 0 24 24" fill="#F5A623"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="star" viewBox="0 0 24 24" fill="#F5A623"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <span class="rating-text"><strong>4.9</strong> / 5 — 347 Bewertungen</span>
+      </div>
+
+      <!-- Price -->
+      <div class="price-block">
+        <div>
+          <span class="price-current">74,39 €</span>
+          <span class="price-original">154,98 €</span>
+          <span class="price-save">−52%</span>
+        </div>
+        <p class="price-info">inkl. MwSt., zzgl. Versandkosten · Zusätzlich 2 % Rabatt · 7,00 € Coupon verfügbar</p>
+        <div class="price-shipping" style="margin-bottom: 24px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          Kostenloser Versand in DE · Lieferung in 2–4 Werktagen
+        </div>
+        
+        <!-- CTA Moved Here -->
+        <div class="cta-section">
+          <button class="btn btn-primary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            In den Warenkorb
+          </button>
+          <button class="btn btn-secondary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+        </div>
+
+        <div class="trust-row">
+          <span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Käuferschutz
+          </span>
+          <span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            2.000+ verkauft
+          </span>
+          <span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            1 Jahr Garantie
+          </span>
+        </div>
+      </div>
+
+      <!-- Features Bullets -->
+      <ul class="features-list">
+        <li><strong>ZINK Zero-Ink Drucktechnologie</strong> — Kein Tintenwechsel, kein Verschmieren. Farbbrillante 2×3″ Fotos auf selbstklebendem Papier.</li>
+        <li><strong>Bluetooth-Verbindung mit iOS & Android</strong> — Kabellos vom Smartphone drucken. Einfach per HeyPhoto-App verbinden und loslegen.</li>
+        <li><strong>Ultrakompakt & federleicht (160 g)</strong> — Passt in jede Hosentasche. Ideal für Partys, Reisen und spontane Momente.</li>
+        <li><strong>Augmented Reality Fotos</strong> — 15-Sekunden-Videos in gedruckten Fotos einbetten. Per App scannen und zum Leben erwecken.</li>
+        <li><strong>Wiederaufladbarer Akku (500 mAh)</strong> — USB-C Laden. Drucke unterwegs ohne Steckdose in der Nähe.</li>
+        <li><strong>Schnelldruck in unter 45 Sekunden</strong> — 313×600 DPI Auflösung für detailreiche, lebendige Ergebnisse.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="section">
+    <p class="section-label">Funktionen</p>
+    <h2 class="section-title">Alles, was du brauchst — nichts, was du nicht brauchst</h2>
+    <p class="section-subtitle">Der LumiPrint Go vereint modernste Drucktechnologie mit intuitiver Bedienung in einem Gerät, das in deine Handfläche passt.</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon feature-icon--red">🖨️</div>
+        <h3>ZINK Zero-Ink Druck</h3>
+        <p>Keine Tintenpatronen, kein Toner — die Farbe steckt direkt im Spezialpapier. Sauberer, einfacher und kostengünstiger Druck.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon feature-icon--blue">📱</div>
+        <h3>HeyPhoto App</h3>
+        <p>Filter, Rahmen, Sticker, Collagen und Passfotos. Die kostenlose App bietet alles für kreative Fotodrucke — für iOS und Android.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon feature-icon--green">🔋</div>
+        <h3>Wiederaufladbarer Akku</h3>
+        <p>500 mAh Lithium-Akku mit USB-C Anschluss. Drucke auch unterwegs, ganz ohne Steckdose.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon feature-icon--yellow">✨</div>
+        <h3>AR-Fotodruck</h3>
+        <p>Bette 15-Sekunden-Videos in gedruckte Fotos ein. Einfach per App scannen und die Erinnerung wird lebendig.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon feature-icon--purple">📡</div>
+        <h3>Bluetooth & Wi-Fi</h3>
+        <p>Kabellose Verbindung per Bluetooth Smart. Verbinde bis zu 3 Geräte gleichzeitig für gemeinsames Drucken.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon feature-icon--gray">🏷️</div>
+        <h3>Selbstklebendes Papier</h3>
+        <p>Jedes Foto hat eine Kleberückseite — perfekt für Bullet Journals, Scrapbooks, Laptops oder als Deko.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Image Showcase -->
+  <section class="section">
+    <p class="section-label">Galerie</p>
+    <h2 class="section-title">Deine Erinnerungen zum Anfassen</h2>
+    <p class="section-subtitle">Lebendige Farben, gestochen scharfe Details — direkt aus der Hosentasche.</p>
+
+    <div class="showcase-grid">
+      <div class="showcase-card">
+        <img src="lumiprint_showcase_1.png" alt="Druckbeispiele">
+        <div class="caption">
+          <h3>Brillante Farbwiedergabe</h3>
+          <p>313×600 DPI sorgen für detailreiche, lebensechte Ergebnisse auf jedem 2×3″ Foto.</p>
+        </div>
+      </div>
+      <div class="showcase-card">
+        <img src="lumiprint_showcase_2.png" alt="Tragbar überall">
+        <div class="caption">
+          <h3>Immer dabei, immer bereit</h3>
+          <p>Nur 84 × 117 × 19 mm klein und 160 g leicht — für spontane Momente geschaffen.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Specs -->
+  <section class="section">
+    <p class="section-label">Technische Daten</p>
+    <h2 class="section-title">Alle Details auf einen Blick</h2>
+    <p class="section-subtitle">Kompakte Technik, die überzeugt.</p>
+
+    <div class="specs-grid">
+      <div class="spec-row">
+        <span class="spec-label">Drucktechnologie</span>
+        <span class="spec-value">ZINK (Zero Ink)</span>
+      </div>
+      <div class="spec-row">
+        <span class="spec-label">Auflösung</span>
+        <span class="spec-value">313 × 600 DPI</span>
+      </div>
+      <div class="spec-row">
+        <span class="spec-label">Fotoformat</span>
+        <span class="spec-value">2 × 3 Zoll (50 × 76 mm)</span>
+      </div>
+      <div class="spec-row">
+        <span class="spec-label">Druckgeschwindigkeit</span>
+        <span class="spec-value">≤ 45 Sekunden / Foto</span>
+      </div>
+      <div class="spec-row">
+        <span class="spec-label">Verbindung</span>
+        <span class="spec-value">Bluetooth Smart + Wi-Fi</span>
+      </div>
+      <div class="spec-row">
+        <span class="spec-label">Kompatibilität</span>
+        <span class="spec-value">iOS & Android</span>
+      </div>
+      <div class="spec-row">
+        <span class="spec-label">Akku</span>
+        <span class="spec-value">500 mAh Li-Ion, USB-C</span>
+      </div>
+      <div class="spec-row">
+        <span class="spec-label">Gewicht</span>
+        <span class="spec-value">160 g</span>
+      </div>
+      <div class="spec-row">
+        <span class="spec-label">Abmessungen</span>
+        <span class="spec-value">84 × 117 × 19 mm</span>
+      </div>
+      <div class="spec-row">
+        <span class="spec-label">Max. Papiereinlage</span>
+        <span class="spec-value">10 Blatt</span>
+      </div>
+      <div class="spec-row">
+        <span class="spec-label">Material</span>
+        <span class="spec-value">PC + ABS Kunststoff</span>
+      </div>
+      <div class="spec-row">
+        <span class="spec-label">Zertifizierungen</span>
+        <span class="spec-value">CE, FCC, CCC</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Description -->
+  <section class="section">
+    <p class="section-label">Produktbeschreibung</p>
+    <h2 class="section-title">Mehr als ein Drucker — dein mobiles Fotostudio</h2>
+
+    <div class="description-block">
+      <h3>Fotos drucken war noch nie so einfach</h3>
+      <p>Der LumiPrint Go ist ein preisgekrönter Mini-Fotodrucker, der mit der innovativen ZINK Zero-Ink Technologie arbeitet. Das bedeutet: Keine Tintenpatronen, kein Toner, kein Aufwand. Die Farben sind direkt im speziellen ZINK-Papier eingebettet und werden durch Wärme aktiviert — für saubere, verschmierfreie Ergebnisse in unter 45 Sekunden.</p>
+
+      <h3>Kreativität in deiner Hand</h3>
+      <p>Mit der kostenlosen HeyPhoto-App für iOS und Android hast du ein vollwertiges Bearbeitungsstudio auf deinem Smartphone. Wähle aus dutzenden Filtern, füge Rahmen und Sticker hinzu, erstelle Collagen oder drucke Passfotos im richtigen Format. Die einzigartige AR-Funktion ermöglicht es dir, 15-Sekunden-Videos in gedruckte Fotos einzubetten — einfach per App scannen und die Erinnerung wird zum Leben erweckt.</p>
+
+      <h3>Überall dabei, immer bereit</h3>
+      <p>Mit nur 160 Gramm und Abmessungen von 84 × 117 × 19 mm ist der MT53 kleiner als dein Smartphone. Der wiederaufladbare 500 mAh Akku sorgt dafür, dass du auch unterwegs spontan drucken kannst — auf Partys, Reisen oder bei Familientreffen. Via Bluetooth Smart verbindest du bis zu 3 Geräte gleichzeitig.</p>
+
+      <h3>Selbstklebend & vielseitig</h3>
+      <p>Jedes ZINK-Foto hat eine praktische Kleberückseite. Perfekt für Bullet Journals, Scrapbooks, Fotoalben oder als Deko für Laptops, Spiegel und Wände. Der einfache Slide-and-Load Papiermechanismus fasst bis zu 10 Blatt — einlegen und losdrucken.</p>
+    </div>
+  </section>
+
+  <!-- Footer CTA -->
+  <section class="section">
+    <div class="footer-cta">
+      <h2>Bereit für lebendige Erinnerungen?</h2>
+      <p>Sichere dir den LumiPrint Go jetzt zum Sonderpreis — solange der Vorrat reicht.</p>
+      <button class="btn-white" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        Jetzt bestellen — 74,39 €
+      </button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const thumbs = document.querySelectorAll('.gallery-thumb');
+const mainImg = document.getElementById('mainImg');
+const images = Array.from(thumbs).map(t => t.querySelector('img').src);
+
+function switchImage(el, idx) {
+  thumbs.forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  mainImg.style.opacity = '0';
+  setTimeout(() => {
+    mainImg.src = images[idx];
+    mainImg.style.opacity = '1';
+  }, 150);
+}
+
+mainImg.style.transition = 'opacity 0.15s ease';
+
+// Intersection Observer for scroll animations
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.animationPlayState = 'running';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.section').forEach(s => {
+  s.style.animationPlayState = 'paused';
+  observer.observe(s);
+});
+</script>
+</body>
+</html>
